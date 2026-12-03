@@ -65,7 +65,7 @@ EOF
 
 The agent starts the Envoy proxy of its own image
 (\`external-envoy-proxy=false\`). Tags that end in \`riscv64.1\` do not contain
-\`cilium-envoy\`, so gateway and ingress do not work with them. Use a later
+Envoy, so gateway and ingress do not work with them. Use a later
 tag.
 EOF
     ;;
