@@ -20,6 +20,10 @@ WANT=" $* "
 CTR=(sudo /snap/k8s/current/bin/ctr
   --address /run/containerd/containerd.sock -n k8s.io)
 SOCK=/run/containerd/containerd.sock
+if ! command -v skopeo >/dev/null; then
+  echo "skopeo not found, install it with 'sudo apt install skopeo'" >&2
+  exit 1
+fi
 if [ -z "$DRY" ] && ! sudo test -S "$SOCK"; then
   cat >&2 <<MSG
 containerd of the k8s snap is not running ($SOCK is missing).
