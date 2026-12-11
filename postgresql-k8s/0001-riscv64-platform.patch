@@ -1,0 +1,28 @@
+diff --git a/charmcraft.yaml b/charmcraft.yaml
+index d80bea21d0..d6d2db75bd 100644
+--- a/charmcraft.yaml
++++ b/charmcraft.yaml
+@@ -5,6 +5,7 @@ type: charm
+ platforms:
+   ubuntu@24.04:amd64:
+   ubuntu@24.04:arm64:
++  ubuntu@24.04:riscv64:
+ # Files implicitly created by charmcraft without a part:
+ # - dispatch (https://github.com/canonical/charmcraft/pull/1898)
+ # - manifest.yaml
+@@ -20,7 +21,15 @@ parts:
+     plugin: nil
+     build-packages:
+       - curl
++    build-snaps:
++      - rustup/latest/stable
+     override-build: |
++      # riscv64: poetry needs cryptography (keyring -> secretstorage),
++      # which has no riscv64 wheel and is built with Rust (maturin).
++      export PATH=/snap/bin:$PATH
++      rustup set profile minimal
++      rustup default 1.100.1  # renovate: charmcraft-rust-latest
++
+       # Use environment variable instead of `--break-system-packages` to avoid failing on older
+       # versions of pip that do not recognize `--break-system-packages`
+       # `--user` needed (in addition to `--break-system-packages`) for Ubuntu >=24.04

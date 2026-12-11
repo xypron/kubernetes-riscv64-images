@@ -1,0 +1,12 @@
+diff --git a/rockcraft.yaml b/rockcraft.yaml
+index b2f40f1..e70dac2 100644
+--- a/rockcraft.yaml
++++ b/rockcraft.yaml
+@@ -11,6 +11,7 @@ license: Apache-2.0
+ platforms:
+     amd64:
+     arm64:
++    riscv64:
+ 
+ parts:
+     charmed-postgresql:
