@@ -14,3 +14,5 @@
 2026-11-12T13:31:16Z	docker.io/xypron/frr-k8s:v0.0.25-ck0-riscv64.1	sha256:c4239714ee1d2b0d6fe3f4e8d9074f20c2aa1f73ff61a9dc36fde6264b0e7594	ghcr.io/canonical/frr-k8s:v0.0.25-ck0
 2026-11-13T13:59:43Z	docker.io/xypron/cilium:1.20.0-ck0-riscv64.2	sha256:b6dad29343f61229c5d23e93dfb0c4b9d1296ed63513607f0c4865880e413195	ghcr.io/canonical/cilium:1.20.0-ck0
 2026-12-11T10:02:06Z	docker.io/xypron/cilium:1.20.0-ck0-riscv64.3	sha256:bb2146e0d20e79a28460f9d3a2b56b829bc13d82226128144ff98fb49bfbbffc	ghcr.io/canonical/cilium:1.20.0-ck0
+2026-12-11T21:42:57Z	docker.io/xypron/jujud-operator:4.1-beta3-riscv64.1	sha256:69654894648b9e64cf42c14feb53218410582eecafbc985c1bc236a83c3d5129	ghcr.io/juju/jujud-operator:4.1-beta3
+2026-12-11T21:43:12Z	docker.io/xypron/charm-base:ubuntu-24.04-riscv64.1	sha256:3940ad6af25b9bcce733d63fa8a49ecb8e7214ae5612c04de9cd96fc13273246	ghcr.io/juju/charm-base:ubuntu-24.04
