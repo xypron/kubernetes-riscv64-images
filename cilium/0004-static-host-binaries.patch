@@ -1,0 +1,36 @@
+--- a/1.20.0/cilium/rockcraft.yaml	2026-12-07 15:28:07.322716724 +0100
++++ b/1.20.0/cilium/rockcraft.yaml	2026-12-07 15:28:07.325641158 +0100
+@@ -273,6 +273,13 @@
+       snap refresh go --channel 1.26-fips/stable
+
+       ./build_linux.sh
++
++      # The loopback plugin is copied to the host and run there by the
++      # container runtime. It must not depend on libraries of the host, so
++      # build it without the OpenSSL backend of the Go toolchain.
++      CGO_ENABLED=0 GOEXPERIMENT=nosystemcrypto \
++        go build -mod=vendor -o $CRAFT_PART_BUILD/bin/loopback \
++        ./plugins/main/loopback
+       strip $CRAFT_PART_BUILD/bin/loopback
+       # On Ubuntu 26.04 $CRAFT_PART_INSTALL/bin is not a directory, so
+       # install the plugin directly to its final location.
+@@ -355,6 +362,19 @@
+       # Native build with the system gcc; the base is the build base.
+       make build-container
+
++      # cilium-mount and cilium-sysctlfix are copied to the host by init
++      # containers and run there with nsenter. cilium-cni is copied to the
++      # host by install-plugin.sh and run there by the container runtime.
++      # They must not depend on libraries of the host, e.g. the libcrypto.so.3
++      # that the OpenSSL backend of the Go toolchain loads with dlopen().
++      # Rebuild them statically without that backend.
++      rm -f tools/mount/cilium-mount tools/sysctlfix/cilium-sysctlfix \
++        plugins/cilium-cni/cilium-cni
++      for d in tools/mount tools/sysctlfix plugins/cilium-cni; do
++        make -C $d all CGO_ENABLED=0 GOEXPERIMENT=nosystemcrypto \
++          GO_TAGS_FLAGS=linux GO_BUILD_LDFLAGS=
++      done
++
+       make install-container-binary
+       make install-bash-completion
+       make licenses-all

@@ -18,14 +18,17 @@ git fetch --depth 1 origin "$COMMIT" 2>/dev/null || git fetch origin
 git reset -q --hard
 git checkout -q -B riscv64 "$COMMIT"
 git apply "$HERE/0001-riscv64-build.patch"
+git apply "$HERE/0004-static-host-binaries.patch"
+git apply "$HERE/0006-rockcraft-no-set-retval-probe.patch"
 
 cd 1.20.0/cilium
 for f in 0002-riscv64-bpf-any-alignment.patch \
          0003-cilium-proxy-riscv64.patch \
+         0005-no-set-retval-probe.patch \
          bazel-from-source.sh bazel-abseil-no-rdcycle.patch \
          bazel-rules-java-jni.patch riscv64.bazelrc; do
   cp "$HERE/$f" .
 done
 # rockcraft needs a terminal
-script -qfec 'rockcraft pack --verbosity=verbose' /tmp/rock-cilium.out
+script -qfec 'rockcraft pack --verbosity=verbose' "$WORKDIR/rock-cilium.out"
 ls -l cilium_1.20.0_riscv64.rock

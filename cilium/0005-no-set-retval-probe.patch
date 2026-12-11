@@ -1,0 +1,123 @@
+# Upstream cilium/cilium commit 67c619cb0a43 (backport to v1.20: PR 48213,
+# not in v1.20.0). Linux 7.2+ rejects the agent probe for bpf_set_retval
+# ("R1 is not a scalar") and the agent exits. The BPF code detects the
+# helper itself instead. Works with kernels with and without the helper.
+# See https://github.com/cilium/cilium/issues/48016
+From 67c619cb0a43c7178bf843c9281fc77fe64fe13f Mon Sep 17 00:00:00 2001
+From: Julian Wiedmann <jwi@isovalent.com>
+Date: Tue, 4 Aug 2026 11:57:03 +0300
+Subject: [PATCH] bpf: use bpf_core_enum_value_exists() for HAVE_SET_RETVAL
+
+Avoid probing in the agent, and do the feature detection
+straight from BPF.
+
+Signed-off-by: Julian Wiedmann <jwi@isovalent.com>
+---
+ bpf/complexity-tests/61/bpf_sock/1.txt      | 1 -
+ bpf/complexity-tests/61/bpf_sock/2.txt      | 1 -
+ bpf/complexity-tests/netnext/bpf_sock/1.txt | 1 -
+ bpf/complexity-tests/netnext/bpf_sock/2.txt | 1 -
+ bpf/include/bpf/builtins.h                  | 3 +++
+ bpf/include/bpf/helpers.h                   | 8 ++++----
+ pkg/datapath/linux/probes/probes.go         | 7 +------
+ 7 files changed, 8 insertions(+), 14 deletions(-)
+
+diff --git a/bpf/complexity-tests/61/bpf_sock/1.txt b/bpf/complexity-tests/61/bpf_sock/1.txt
+index 16c590fdb01a2..ea3930ca208a0 100644
+--- a/bpf/complexity-tests/61/bpf_sock/1.txt
++++ b/bpf/complexity-tests/61/bpf_sock/1.txt
+@@ -1,4 +1,3 @@
+--DHAVE_SET_RETVAL=1
+ -DSKIP_DEBUG=1
+ -DENABLE_IPV4=1
+ -DENABLE_IPV6=1
+diff --git a/bpf/complexity-tests/61/bpf_sock/2.txt b/bpf/complexity-tests/61/bpf_sock/2.txt
+index 530ef9f9ceac5..a5a9efe9fe9ec 100644
+--- a/bpf/complexity-tests/61/bpf_sock/2.txt
++++ b/bpf/complexity-tests/61/bpf_sock/2.txt
+@@ -1,4 +1,3 @@
+--DHAVE_SET_RETVAL=1
+ -DSKIP_DEBUG=1
+ -DENABLE_IPV4=1
+ -DENABLE_IPV6=1
+diff --git a/bpf/complexity-tests/netnext/bpf_sock/1.txt b/bpf/complexity-tests/netnext/bpf_sock/1.txt
+index 16c590fdb01a2..ea3930ca208a0 100644
+--- a/bpf/complexity-tests/netnext/bpf_sock/1.txt
++++ b/bpf/complexity-tests/netnext/bpf_sock/1.txt
+@@ -1,4 +1,3 @@
+--DHAVE_SET_RETVAL=1
+ -DSKIP_DEBUG=1
+ -DENABLE_IPV4=1
+ -DENABLE_IPV6=1
+diff --git a/bpf/complexity-tests/netnext/bpf_sock/2.txt b/bpf/complexity-tests/netnext/bpf_sock/2.txt
+index 530ef9f9ceac5..a5a9efe9fe9ec 100644
+--- a/bpf/complexity-tests/netnext/bpf_sock/2.txt
++++ b/bpf/complexity-tests/netnext/bpf_sock/2.txt
+@@ -1,4 +1,3 @@
+--DHAVE_SET_RETVAL=1
+ -DSKIP_DEBUG=1
+ -DENABLE_IPV4=1
+ -DENABLE_IPV6=1
+diff --git a/bpf/include/bpf/builtins.h b/bpf/include/bpf/builtins.h
+index daed692e798d0..d133374f31336 100644
+--- a/bpf/include/bpf/builtins.h
++++ b/bpf/include/bpf/builtins.h
+@@ -552,3 +552,6 @@ static __always_inline __nobuiltin("memmove") void memmove(void *d,
+ {
+ 	return __bpf_memmove(d, s, len);
+ }
++
++#define bpf_core_enum_value_exists(enum_type, enum_value) \
++	__builtin_preserve_enum_value(*(typeof(enum_type) *)enum_value, 0)
+diff --git a/bpf/include/bpf/helpers.h b/bpf/include/bpf/helpers.h
+index 9bd993d5c58b1..81cdc0b704e87 100644
+--- a/bpf/include/bpf/helpers.h
++++ b/bpf/include/bpf/helpers.h
+@@ -6,6 +6,7 @@
+ #include <linux/bpf.h>
+
+ #include "ctx/ctx.h"
++#include "builtins.h"
+ #include "compiler.h"
+
+ #ifndef BPF_FUNC
+@@ -107,11 +108,10 @@ static int BPF_FUNC(set_retval, int retval);
+
+ static inline int try_set_retval(int retval __maybe_unused)
+ {
+-#ifdef HAVE_SET_RETVAL
+-	return set_retval(retval);
+-#else
++	if (bpf_core_enum_value_exists(enum bpf_func_id, BPF_FUNC_set_retval))
++		return set_retval(retval);
++
+ 	return 0;
+-#endif
+ }
+
+ static long BPF_FUNC(loop, __u32 nr_loops, void *callback_fn, void *callback_ctx, __u64 flags);
+diff --git a/pkg/datapath/linux/probes/probes.go b/pkg/datapath/linux/probes/probes.go
+index 0971632f81cda..509cb84e32d98 100644
+--- a/pkg/datapath/linux/probes/probes.go
++++ b/pkg/datapath/linux/probes/probes.go
+@@ -700,9 +700,6 @@ func ExecuteHeaderProbes(logger *slog.Logger) *FeatureProbes {
+ 	}
+
+ 	progHelpers := []ProgramHelper{
+-		// common probes
+-		{ebpf.CGroupSock, asm.FnSetRetval},
+-
+ 		// xdp related probes
+ 		{ebpf.XDP, asm.FnXdpGetBuffLen},
+ 		{ebpf.XDP, asm.FnXdpLoadBytes},
+@@ -717,9 +714,7 @@ func ExecuteHeaderProbes(logger *slog.Logger) *FeatureProbes {
+
+ // writeCommonHeader defines macross for bpf/include/bpf/features.h
+ func writeCommonHeader(writer io.Writer, probes *FeatureProbes) error {
+-	features := map[string]bool{
+-		"HAVE_SET_RETVAL": probes.ProgramHelpers[ProgramHelper{ebpf.CGroupSock, asm.FnSetRetval}],
+-	}
++	features := map[string]bool{}
+
+ 	return writeFeatureHeader(writer, features, true)
+ }

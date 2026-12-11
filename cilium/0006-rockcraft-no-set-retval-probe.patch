@@ -1,0 +1,10 @@
+--- a/1.20.0/cilium/rockcraft.yaml	2026-12-09 13:32:08.827746613 +0100
++++ b/1.20.0/cilium/rockcraft.yaml	2026-12-09 13:32:08.845492084 +0100
+@@ -360,4 +360,7 @@
+       patch -p1 < $CRAFT_PROJECT_DIR/0002-riscv64-bpf-any-alignment.patch
+
++      # Linux 7.2 and later reject the agent's probe for bpf_set_retval.
++      patch -p1 < $CRAFT_PROJECT_DIR/0005-no-set-retval-probe.patch
++
+       # Native build with the system gcc; the base is the build base.
+       make build-container
