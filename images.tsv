@@ -23,3 +23,4 @@ frr	frr.tar	ghcr.io/canonical/frr:10.4.3-ck0	10.4.3-ck0-riscv64.1
 frr-k8s	frr-k8s.tar	ghcr.io/canonical/frr-k8s:v0.0.25-ck0	v0.0.25-ck0-riscv64.1
 jujud-operator	jujud-operator.tar	ghcr.io/juju/jujud-operator:4.1-beta3	4.1-beta3-riscv64.1
 charm-base	charm-base.tar	ghcr.io/juju/charm-base:ubuntu-24.04	ubuntu-24.04-riscv64.1
+charmed-postgresql	charmed-postgresql.tar	ghcr.io/canonical/charmed-postgresql:16.15-24.04_edge	16.15-24.04_edge-riscv64.1

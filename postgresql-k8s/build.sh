@@ -26,4 +26,17 @@ git apply "$HERE/0001-riscv64-platform.patch"
 # charmcraft needs a terminal
 script -qfec 'charmcraft pack --verbosity=verbose' \
   "$WORKDIR/charm-postgresql-k8s.out"
+
+# The library of the charm accepts only amd64 and arm64 in its
+# architecture check (see patch-arch.py): patch it in the packed charm.
+CHARM=$(ls postgresql-k8s_*.charm)
+FIX="$WORKDIR/fix"
+rm -rf "$FIX"
+mkdir "$FIX"
+unzip -q "$CHARM" -d "$FIX"
+python3 "$HERE/patch-arch.py" \
+  "$FIX/venv/lib/python3.12/site-packages/single_kernel_postgresql/utils/arch.py"
+rm -f "$CHARM"
+(cd "$FIX" && zip -q -r -X "$OLDPWD/$CHARM" .)
+rm -rf "$FIX"
 ls -l postgresql-k8s_*.charm

@@ -16,3 +16,5 @@
 2026-12-11T10:02:06Z	docker.io/xypron/cilium:1.20.0-ck0-riscv64.3	sha256:bb2146e0d20e79a28460f9d3a2b56b829bc13d82226128144ff98fb49bfbbffc	ghcr.io/canonical/cilium:1.20.0-ck0
 2026-12-11T21:42:57Z	docker.io/xypron/jujud-operator:4.1-beta3-riscv64.1	sha256:69654894648b9e64cf42c14feb53218410582eecafbc985c1bc236a83c3d5129	ghcr.io/juju/jujud-operator:4.1-beta3
 2026-12-11T21:43:12Z	docker.io/xypron/charm-base:ubuntu-24.04-riscv64.1	sha256:3940ad6af25b9bcce733d63fa8a49ecb8e7214ae5612c04de9cd96fc13273246	ghcr.io/juju/charm-base:ubuntu-24.04
+2026-12-12T00:11:49Z	docker.io/xypron/jujud-operator:4.1-beta3-riscv64.1	sha256:69654894648b9e64cf42c14feb53218410582eecafbc985c1bc236a83c3d5129	ghcr.io/juju/jujud-operator:4.1-beta3
+2026-12-12T00:12:28Z	docker.io/xypron/charmed-postgresql:16.15-24.04_edge-riscv64.1	sha256:ebec1f99078cdd21433bcf5460b59ed39107c6ba2ee5606e2e0c7d50beff1d30	ghcr.io/canonical/charmed-postgresql:16.15-24.04_edge

@@ -26,3 +26,14 @@ index d80bea21d0..d6d2db75bd 100644
        # Use environment variable instead of `--break-system-packages` to avoid failing on older
        # versions of pip that do not recognize `--break-system-packages`
        # `--user` needed (in addition to `--break-system-packages`) for Ubuntu >=24.04
+diff --git a/metadata.yaml b/metadata.yaml
+index b485f982ab..81455a1639 100644
+--- a/metadata.yaml
++++ b/metadata.yaml
+@@ -134,3 +134,6 @@ assumes:
+       - all-of:
+           - juju >= 3.5.1
+           - juju < 4
++      - all-of:
++          - juju >= 4.0.0
++          - juju < 5
