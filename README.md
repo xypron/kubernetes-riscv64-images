@@ -9,7 +9,7 @@ repository, a build script and a record of the verified result in each
 directory. Ready-made images are on Docker Hub (user `xypron`), with their
 digests in `published.tsv`. The snap is built from the fork
 [xypron/k8s-snap](https://github.com/xypron/k8s-snap), see the
-[release](https://github.com/xypron/k8s-snap/releases/tag/v1.37.1-riscv64.1).
+[release](https://github.com/xypron/k8s-snap/releases/tag/v1.37.1-riscv64.2).
 
 Everything is an unofficial build without support from Canonical. It is not
 a FIPS build.
@@ -24,7 +24,7 @@ This document has four chapters:
 ## 1. Kubernetes installation
 
 1. Download the snap and its checksum from the
-   [release](https://github.com/xypron/k8s-snap/releases/tag/v1.37.1-riscv64.1),
+   [release](https://github.com/xypron/k8s-snap/releases/tag/v1.37.1-riscv64.2),
    verify and install it:
 
    ```bash
@@ -353,7 +353,7 @@ session without one, start them as `script -qfec '<command>' <file>`.
    ```bash
    git clone https://github.com/xypron/k8s-snap.git
    cd k8s-snap
-   git checkout v1.37.1-riscv64.1
+   git checkout v1.37.1-riscv64.2
    snapcraft --verbose
    ls -l k8s_*_riscv64.snap
    ```
@@ -446,7 +446,7 @@ session without one, start them as `script -qfec '<command>' <file>`.
 
 ## Reference
 
-Build host: titan2vm1 (Ubuntu 26.04, riscv64, 6 cores, 24 GiB RAM +
+Build host: VM on SpacemiT K3 (Ubuntu 26.04, riscv64, 6 cores, 24 GiB RAM +
 24 GiB swap), rockcraft 1.21.2 (snap, classic), LXD from snap, user in
 the lxd group. rockcraft needs a tty, so run it under `script`.
 
@@ -477,17 +477,6 @@ and the newest cilium-rocks recipe use it; upstream is at 1.20.4.
     sudo /snap/k8s/current/bin/ctr \
       --address /run/containerd/containerd.sock \
       -n k8s.io images import <name>.tar
-
-A tar copied to /var/snap/k8s/common/images was not picked up.
-
-### Lessons
-
-* Patch form for the Pro-only package: `- on riscv64: []` and
-  `- else: [openssl-fips-module-3]`. craft-grammar `try:` does not work.
-* Recipes download Go modules and git sources at build time. Transient
-  git errors (early EOF) happen: just rerun.
-* Builds take 30-40 minutes; use a background job and poll the
-  `script` output file: `tr '\r' '\n' < out | grep -av '(.*s)$'`.
 
 ### Layout
 
