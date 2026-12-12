@@ -11,6 +11,8 @@
 #   HUBUSER Docker Hub user, default xypron
 #   DRY=1   only check that the images exist, import nothing
 # If published.tsv has a digest for an image, that digest is fetched.
+# Without names, only the images of the snap are imported (not the Juju
+# images and not charmed-postgresql, see below).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -40,6 +42,12 @@ fail=0
 while IFS=$'\t' read -r repo tar ref tag; do
   case "$repo" in ''|'#'*) continue ;; esac
   [ "$WANT" = "  " ] || case "$WANT" in *" $repo "*) ;; *) continue ;; esac
+  # Not images of the snap: the Juju images are imported by
+  # juju/import.sh, and the workload image of the charm must be pulled
+  # from the registry by Kubernetes (an imported image has no digest).
+  if [ "$WANT" = "  " ]; then
+    case "$repo" in jujud-operator|charm-base|charmed-postgresql) continue ;; esac
+  fi
   src="docker.io/$HUBUSER/$repo:$tag"
   if [ -f "$HERE/published.tsv" ]; then
     digest=$(awk -F'\t' -v d="$src" '$2 == d { x = $3 } END { print x }' \
